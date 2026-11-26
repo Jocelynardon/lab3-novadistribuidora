@@ -1,0 +1,10 @@
+# Datos publicados y credenciales: no van al repositorio
+data/*
+!data/.gitkeep
+.env
+
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+mlruns/

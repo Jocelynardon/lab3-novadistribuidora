@@ -1,0 +1,49 @@
+# NovaDistribuidora: API de pedidos por WhatsApp + MLflow
+# Uso:  cp .env.example .env  (y poner la clave de OpenRouter)  &&  docker compose up -d --build
+
+services:
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:v3.4.0
+    command: >
+      mlflow server --host 0.0.0.0 --port 5000
+      --backend-store-uri sqlite:////mlflow/mlflow.db
+      --artifacts-destination /mlflow/artifacts --serve-artifacts
+    ports:
+      - "5000:5000"
+    volumes:
+      - mlflow_data:/mlflow
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5000/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+    restart: unless-stopped
+
+  api:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    image: novadistribuidora-api:1.0
+    env_file: .env
+    environment:
+      DATA_DIR: /data
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+      MLFLOW_ENABLE_ASYNC_TRACE_LOGGING: "true"
+      MLFLOW_HTTP_REQUEST_MAX_RETRIES: "0"
+      MLFLOW_HTTP_REQUEST_TIMEOUT: "5"
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/data:ro
+      - ./evidencia:/app/evidencia
+    depends_on:
+      - mlflow            # sin esperar a que esté sano: la API funciona aunque MLflow no esté
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+volumes:
+  mlflow_data:
