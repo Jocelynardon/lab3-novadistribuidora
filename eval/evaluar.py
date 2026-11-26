@@ -92,7 +92,8 @@ def cargar_casos(rutas: list[str]) -> list[dict]:
     return casos
 
 
-def correr_config(modelo: str, prompt: str, casos: list[dict], hilos: int, obs: Observabilidad) -> tuple[dict, list[dict]]:
+def correr_config(modelo: str, prompt: str, casos: list[dict], hilos: int, obs: Observabilidad,
+                  vista_genai: bool = False) -> tuple[dict, list[dict]]:
     import mlflow
 
     d = cargar_datos()
@@ -151,7 +152,8 @@ def correr_config(modelo: str, prompt: str, casos: list[dict], hilos: int, obs: 
             sub = [f for f in filas if f["tipo"] == tipo]
             mlflow.log_metric(f"exacto_tipo_{tipo}", statistics.mean(f["exacto"] for f in sub))
         mlflow.log_table({k: [f[k] for f in filas] for k in filas[0]}, artifact_file="resultados_por_caso.json")
-        _evaluacion_genai(casos, filas)
+        if vista_genai:
+            _evaluacion_genai(casos[:20], filas[:20])     # muestra: la vista es lenta con muchos casos
     return res, filas
 
 
@@ -164,11 +166,11 @@ def _evaluacion_genai(casos: list[dict], filas: list[dict]):
         def hacer(nombre):
             @scorer(name=nombre)
             def _s(outputs, expectations) -> float:
-                return calificar(outputs or None, expectations)[nombre]
+                return calificar(outputs or None, expectations["pedido_esperado"])[nombre]
             return _s
 
         datos = [{"inputs": c["entrada"], "outputs": json.loads(f["respuesta"]) if f["respuesta"] else {},
-                  "expectations": c["esperado"]} for c, f in zip(casos, filas)]
+                  "expectations": {"pedido_esperado": c["esperado"]}} for c, f in zip(casos, filas)]
         mlflow.genai.evaluate(data=datos, scorers=[hacer(k) for k in
                                                    ("exacto", "estado", "lineas", "total", "fecha", "motivos")])
     except Exception as e:  # noqa: BLE001
@@ -215,6 +217,8 @@ def main():
     ap.add_argument("--casos", default=",".join(CASOS_DEFECTO))
     ap.add_argument("--limite", type=int, default=0, help="usar solo los primeros N casos")
     ap.add_argument("--hilos", type=int, default=4)
+    ap.add_argument("--vista-genai", action="store_true",
+                    help="registrar además una muestra en la vista Evaluations de MLflow (lento)")
     a = ap.parse_args()
 
     import mlflow
@@ -234,7 +238,7 @@ def main():
         modelo, _, prompt = c.strip().partition("@")
         prompt = prompt or "v2"
         print(f"\n=== {modelo} @ {prompt} ===")
-        res, filas = correr_config(modelo, prompt, casos, a.hilos, obs)
+        res, filas = correr_config(modelo, prompt, casos, a.hilos, obs, a.vista_genai)
         resultados.append(res)
         todas[res["config"]] = filas
         print(json.dumps({k: (round(v, 4) if isinstance(v, float) else v) for k, v in res.items()}, indent=1))

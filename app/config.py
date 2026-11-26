@@ -5,7 +5,7 @@ DATA_DIR = os.getenv("DATA_DIR", "/data")
 
 OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY", "")
 OPENROUTER_BASE_URL = os.getenv("OPENROUTER_BASE_URL", "https://openrouter.ai/api/v1")
-LLM_MODELO = os.getenv("LLM_MODELO", "openai/gpt-4.1-mini")
+LLM_MODELO = os.getenv("LLM_MODELO", "google/gemini-2.5-flash")
 # Método de salida estructurada de LangChain: function_calling | json_schema | json_mode
 LLM_METODO_SALIDA = os.getenv("LLM_METODO_SALIDA", "function_calling")
 LLM_TIMEOUT = float(os.getenv("LLM_TIMEOUT", "40"))

@@ -38,6 +38,8 @@ CÓMO LLENAR LA RESPUESTA
      * no_indicada: no dice la unidad ("3 de kola 600", "kola 600: 3").
      OJO: medidas que son parte del nombre del producto ("sobre 10 ml", "50 g", "1.5 L", "4 rollos",
      "12 rollos") NO son la unidad: "5 shampoo brisa sobre 10 ml" -> cantidad 5, no_indicada.
+     OJO: la unidad de una mención NO se hereda a las siguientes. En "48 latas de energía max y 2 de té
+     quetzal", la energía es unidad_suelta pero el té es no_indicada (2 fardos).
    - operacion:
      * agregar: pide el producto.
      * corregir: cambia explícitamente la cantidad de algo que ya pidió ("no, mejor que sean 5",

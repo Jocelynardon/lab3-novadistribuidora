@@ -1,0 +1,4 @@
+config,n,acc_exacto,acc_estado,acc_lineas,acc_total,acc_fecha,acc_motivos,acc_pendientes,acc_lineas_f1,errores,latencia_media_s,latencia_p95_s,costo_por_pedido_usd,costo_total_usd,tokens_entrada_medio,tokens_salida_medio
+openai/gpt-4.1-mini@v2,106,0.9434,0.9717,0.9434,0.9434,1.0,0.95283,0.95283,0.97358,0,1.50405,2.1152,0.00059,0.0623,3058.0283,93.4717
+google/gemini-2.5-flash@v2,106,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,0,1.18136,1.70226,0.00066,0.07044,3242.14151,113.37736
+openai/gpt-4.1-mini@v1,106,0.82075,0.86792,0.84906,0.84906,0.96226,0.84906,0.83962,0.91258,4,1.48005,2.01787,0.00039,0.04136,1689.25472,82.39623

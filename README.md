@@ -78,7 +78,7 @@ Con el producto levantado:
 ```bash
 # todas las alternativas comparadas (casos publicados + eval/casos_propios.jsonl)
 docker compose exec api python -m eval.evaluar \
-  --configs "openai/gpt-4.1-mini@v2,google/gemini-2.5-flash@v2,openai/gpt-4.1-mini@v1"
+  --configs "google/gemini-2.5-flash@v2,openai/gpt-4.1-mini@v2,openai/gpt-4.1-mini@v1"
 
 # prueba rápida con la configuración del .env
 docker compose exec api python -m eval.evaluar --limite 10

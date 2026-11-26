@@ -66,7 +66,36 @@ los 22 casos propios. Los resultados completos están en `evidencia/comparacion.
 errores que inventen productos o confirmen pedidos dudosos). Luego la latencia (p95), porque el
 evaluador la mide. Por último el costo por pedido.
 
-**Resultado:** *(se completa con `evidencia/comparacion.md` después de correr la evaluación)*
+### Resultados (106 casos: 84 publicados + 22 propios, temperatura 0)
+
+| Configuración | Pedido exacto | Estado | Líneas | Motivos | Latencia media | p95 | Costo/pedido | Errores del modelo |
+|---|---|---|---|---|---|---|---|---|
+| **`google/gemini-2.5-flash@v2`** | **100.0%** | 100.0% | 100.0% | 100.0% | **1.18 s** | **1.70 s** | US$0.00066 | 0 |
+| `openai/gpt-4.1-mini@v2` | 94.3% | 97.2% | 94.3% | 95.3% | 1.50 s | 2.12 s | US$0.00059 | 0 |
+| `openai/gpt-4.1-mini@v1` | 82.1% | 86.8% | 84.9% | 84.9% | 1.48 s | 2.02 s | US$0.00039 | 4 |
+
+Detalle caso por caso: `evidencia/comparacion.md`, `evidencia/resultados_por_caso.json` y los runs
+del experimento `novadistribuidora-evaluacion` en MLflow.
+
+**Configuración entregada: `google/gemini-2.5-flash` con instrucciones `v2`.**
+- Es la única que resolvió los 106 casos sin error y además es la más rápida, con un p95 de 1.7 s.
+- Cuesta US$0.00007 más por pedido que gpt-4.1-mini. A 40 tiendas con un pedido diario son unos
+  US$0.80 al mes, una diferencia irrelevante frente al costo de un pedido mal interpretado.
+
+**Qué falló en las alternativas:**
+- **gpt-4.1-mini@v2:** confundió medidas del nombre con unidades sueltas. En "5 energía max 473 ml",
+  "473 ml" no es una unidad; el modelo lo leyó así y produjo `cantidad_no_convertible` donde no
+  correspondía. También interpretó "le hago el pedido de la semana:" seguido de una lista como
+  "lo de siempre" (P014) y agregó el pedido anterior completo. Este segundo error es el más grave,
+  porque confirma productos que el cliente no pidió.
+- **Instrucciones v1 vs v2:** con el mismo modelo, las instrucciones completas suben la exactitud de
+  82% a 94% y eliminan los 4 errores de salida estructurada. Cuestan unos 1,400 tokens más de
+  entrada (US$0.0002 por pedido), así que se justifican.
+
+Ajuste hecho durante la evaluación: en una prueba de 10 casos, gpt-4.1-mini aplicó la unidad de un
+producto ("72 botellas de agua") al siguiente ("3 de jugo"). Se agregó a `v2` la regla "la unidad
+no se hereda a la mención siguiente", con un ejemplo que no pertenece al conjunto de evaluación,
+para no ajustar las instrucciones a un caso concreto.
 
 ## 5. Evaluación
 
