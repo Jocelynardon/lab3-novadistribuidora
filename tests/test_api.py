@@ -86,3 +86,17 @@ def test_health(datos):
     assert cliente_http(datos).get("/health").json()["estado"] == "ok"
     h = cliente_http(datos, mlflow=False).get("/health").json()
     assert h["estado"] == "degradado" and "MLflow" in h["motivo"]
+
+
+def test_texto_en_codificacion_windows(datos, ext_ejemplo):
+    """Clientes en Windows pueden enviar tildes en cp1252 en vez de UTF-8: se aceptan igual."""
+    import json as _json
+    crudo = _json.dumps(CUERPO, ensure_ascii=False).encode("cp1252")
+    r = cliente_http(datos, ext_ejemplo).post("/v1/pedidos/interpretar", content=crudo,
+                                             headers={"content-type": "application/json"})
+    assert r.status_code == 200 and r.json()["total"] == 840.0
+
+
+def test_cuerpo_no_objeto_422(datos):
+    r = cliente_http(datos).post("/v1/pedidos/interpretar", json=["hola"])
+    assert r.status_code == 422 and isinstance(r.json()["detail"], str)
